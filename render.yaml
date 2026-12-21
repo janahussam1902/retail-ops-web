@@ -15,10 +15,9 @@ services:
       && python -m retail_ops.cli.seed
       && uvicorn retail_ops.app:app --host 0.0.0.0 --port $PORT --proxy-headers"
     envVars:
+      # the connection string from Neon (Dashboard > Connect)
       - key: DATABASE_URL
-        fromDatabase:
-          name: retail-ops-db
-          property: connectionString
+        sync: false
       - key: RETAIL_OPS_ENVIRONMENT
         value: production
       - key: RETAIL_OPS_JWT_SECRET
@@ -37,10 +36,3 @@ services:
         sync: false
       - key: RETAIL_OPS_GEMINI_API_KEY
         sync: false
-
-databases:
-  - name: retail-ops-db
-    plan: free
-    region: frankfurt
-    databaseName: retail_ops
-    user: retail_ops
