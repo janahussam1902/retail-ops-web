@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الكاشير</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/till.css">
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 -1769 3520 2048" aria-hidden="true" focusable="false"><defs><linearGradient id="mk-gradient" gradientUnits="userSpaceOnUse" x1="1838" y1="-1490" x2="3470" y2="0"><stop offset="0" stop-color="#33BDF2"/><stop offset="1" stop-color="#3AD6B5"/></linearGradient></defs><path class="m" d="M3 0 250 -1490H888L945 -1024Q952 -964 957 -865Q962 -766 966 -652Q969 -539 970 -434Q970 -330 968 -258H893Q914 -330 950 -434Q985 -539 1025 -652Q1065 -766 1103 -865Q1141 -964 1168 -1024L1377 -1490H2016L1769 0H1361L1456 -576Q1465 -627 1482 -712Q1498 -796 1518 -897Q1537 -998 1556 -1100Q1576 -1202 1590 -1288H1613Q1579 -1193 1539 -1090Q1499 -988 1459 -890Q1419 -793 1384 -712Q1348 -630 1323 -576L1055 0H719L638 -576Q628 -648 616 -767Q604 -886 594 -1024Q584 -1162 579 -1288H608Q594 -1202 580 -1100Q565 -998 552 -897Q538 -796 526 -712Q515 -627 506 -576L411 0Z"/><path class="k" d="M2188 -261 2221 -603Q2278 -697 2330 -772Q2381 -848 2446 -926Q2511 -1004 2607 -1107L2967 -1490H3470L2720 -723L2684 -739ZM1838 0 2085 -1490H2501L2448 -1170L2369 -741L2344 -544L2254 0ZM2799 0 2539 -599 2820 -895 3251 0Z"/></svg>
+    <span class="brand-word">Automation</span>
+    <span class="brand-screen"><span class="ar">الكاشير</span><span class="en" dir="ltr">Till</span></span>
+  </div>
+  <div class="header-meta" id="headerMeta"></div>
+  <nav class="header-actions" aria-label="أوامر الشاشة">
+    <button class="btn" id="openSales" type="button" hidden><span class="lbl"><span class="ar">المبيعات</span><span class="en" dir="ltr">Sales</span></span></button>
+    <button class="btn" id="openCash" type="button" hidden><span class="lbl"><span class="ar">حركة درج</span><span class="en" dir="ltr">Drawer cash</span></span></button>
+    <button class="btn" id="openClose" type="button" hidden><span class="lbl"><span class="ar">إغلاق الوردية</span><span class="en" dir="ltr">Close shift</span></span></button>
+    <a class="btn" href="manager.html" target="_blank" rel="noopener"><span class="lbl"><span class="ar">لوحة الفرع</span><span class="en" dir="ltr">Branch board</span></span></a>
+    <button class="btn" id="signOut" type="button" hidden><span class="lbl"><span class="ar">خروج</span><span class="en" dir="ltr">Sign out</span></span></button>
+  </nav>
+</header>
+
+<div class="banner warn" id="notice" role="status" hidden>
+  <span id="noticeText"></span>
+  <button class="btn btn-small" id="noticeRetry" type="button"><span class="lbl"><span class="ar">جرّب تاني</span><span class="en" dir="ltr">Try again</span></span></button>
+</div>
+
+<main>
+  <section class="panel narrow" id="signInPanel" hidden>
+    <h1><span class="lbl"><span class="ar">تسجيل الدخول</span><span class="en" dir="ltr">Sign in</span></span></h1>
+    <p class="footnote"><span class="lbl"><span class="ar">ادخل بحساب الكاشير.</span><span class="en" dir="ltr">Use the cashier account.</span></span></p>
+    <form id="signInForm">
+      <div class="field">
+        <label for="email"><span class="lbl"><span class="ar">البريد الإلكتروني</span><span class="en" dir="ltr">Email</span></span></label>
+        <input id="email" name="email" type="email" dir="ltr" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="password"><span class="lbl"><span class="ar">كلمة المرور</span><span class="en" dir="ltr">Password</span></span></label>
+        <input id="password" name="password" type="password" dir="ltr" autocomplete="current-password" required>
+      </div>
+      <div class="failure" id="signInError" role="alert" hidden></div>
+      <button class="btn btn-primary btn-block btn-lg" type="submit" id="signInSubmit"><span class="lbl"><span class="ar">دخول</span><span class="en" dir="ltr">Sign in</span></span></button>
+    </form>
+  </section>
+
+  <section class="till-grid" id="loadingPanel" aria-busy="true" aria-label="جاري التحميل" hidden>
+    <div class="panel"><div class="skeleton-lines"><span class="skeleton tall"></span><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div></div>
+    <div class="panel"><div class="skeleton-lines"><span class="skeleton tall"></span><span class="skeleton tall"></span><span class="skeleton"></span></div></div>
+  </section>
+
+  <section class="panel narrow" id="branchPanel" hidden>
+    <h1><span class="lbl"><span class="ar">اختار الفرع</span><span class="en" dir="ltr">Choose the branch</span></span></h1>
+    <p id="noBranches" hidden><span class="lbl"><span class="ar">حسابك مش متسجل على أي فرع. كلم المدير يضيفك.</span><span class="en" dir="ltr">Your account has no branch yet. Ask a manager to add one.</span></span></p>
+    <form id="branchForm">
+      <div class="field">
+        <label for="branchSelect"><span class="lbl"><span class="ar">الفرع</span><span class="en" dir="ltr">Branch</span></span></label>
+        <select id="branchSelect" required></select>
+      </div>
+      <button class="btn btn-primary btn-block btn-lg" type="submit"><span class="lbl"><span class="ar">متابعة</span><span class="en" dir="ltr">Continue</span></span></button>
+    </form>
+  </section>
+
+  <section class="panel narrow" id="shiftPanel" hidden>
+    <h1><span class="lbl"><span class="ar">فتح وردية</span><span class="en" dir="ltr">Open a shift</span></span></h1>
+    <p class="branch-line"><span id="shiftPanelBranch"></span>
+      <button class="link" id="changeBranch" type="button">تغيير الفرع</button></p>
+    <form id="openShiftForm">
+      <div class="field" id="deviceField">
+        <label for="deviceSelect"><span class="lbl"><span class="ar">جهاز الإيصالات</span><span class="en" dir="ltr">Receipt device</span></span></label>
+        <select id="deviceSelect"></select>
+      </div>
+      <div class="field">
+        <label for="floatInput"><span class="lbl"><span class="ar">الكاش الموجود في الدرج</span><span class="en" dir="ltr">Cash already in the drawer</span></span></label>
+        <input id="floatInput" class="num" type="text" inputmode="decimal" value="0.00" autocomplete="off">
+      </div>
+      <div class="failure" id="openShiftError" role="alert" hidden></div>
+      <button class="btn btn-primary btn-block btn-lg" type="submit" id="openShiftSubmit"><span class="lbl"><span class="ar">فتح الوردية</span><span class="en" dir="ltr">Open the shift</span></span></button>
+    </form>
+  </section>
+
+  <div class="till-grid" id="tillGrid" hidden>
+    <section class="panel">
+      <div class="panel-head">
+        <h1><span class="lbl"><span class="ar">البيع</span><span class="en" dir="ltr">Ring up</span></span></h1>
+        <span class="hint" id="catalogueHint"></span>
+      </div>
+      <label class="sr-only" for="searchInput">باركود أو اسم أو كود الصنف</label>
+      <input class="search-input" id="searchInput" type="text" autocomplete="off" spellcheck="false"
+             placeholder="باركود أو اسم أو كود" role="combobox"
+             aria-controls="results" aria-expanded="false" aria-autocomplete="list">
+      <ul class="results" id="results" role="listbox" aria-label="نتائج البحث" hidden></ul>
+      <div class="table-wrap cart-wrap">
+        <table class="table">
+          <thead><tr>
+            <th><span class="lbl"><span class="ar">الصنف</span><span class="en" dir="ltr">Item</span></span></th><th><span class="lbl"><span class="ar">الكمية</span><span class="en" dir="ltr">Qty</span></span></th><th class="num unit-price"><span class="lbl"><span class="ar">السعر</span><span class="en" dir="ltr">Price</span></span></th>
+            <th class="num"><span class="lbl"><span class="ar">الإجمالي</span><span class="en" dir="ltr">Line total</span></span></th><th><span class="sr-only">حذف</span></th>
+          </tr></thead>
+          <tbody id="cartBody"></tbody>
+        </table>
+      </div>
+      <ul class="keys footnote" aria-label="اختصارات لوحة المفاتيح">
+        <li><bdi>F2</bdi> بحث</li>
+        <li><bdi>F3</bdi> كاش</li>
+        <li><bdi>F4</bdi> بطاقة</li>
+        <li><bdi>F8</bdi> حركة درج</li>
+        <li><bdi>F9</bdi> إغلاق الوردية</li>
+      </ul>
+    </section>
+
+    <aside class="panel pay-panel" aria-label="الدفع">
+      <div id="totals"></div>
+      <div class="failure" id="saleError" role="alert" hidden></div>
+      <div id="payIdle">
+        <div class="pay-methods">
+          <button class="btn btn-primary btn-lg" id="payCash" type="button"><span class="lbl"><span class="ar">كاش</span><span class="en" dir="ltr">Cash</span></span></button>
+          <button class="btn btn-lg" id="payCard" type="button"><span class="lbl"><span class="ar">بطاقة</span><span class="en" dir="ltr">Card</span></span></button>
+        </div>
+        <p class="footnote"><span class="lbl"><span class="ar">الأسعار شاملة الضريبة</span><span class="en" dir="ltr">Prices include tax</span></span></p>
+      </div>
+      <form id="payCashPanel" hidden>
+        <div class="field">
+          <label for="tenderedInput"><span class="lbl"><span class="ar">المبلغ المستلم</span><span class="en" dir="ltr">Cash received</span></span></label>
+          <input id="tenderedInput" class="num" type="text" inputmode="decimal" autocomplete="off">
+        </div>
+        <div class="quick-cash" id="quickCash">
+          <button class="btn btn-small" type="button" data-cash="5000">50</button>
+          <button class="btn btn-small" type="button" data-cash="10000">100</button>
+          <button class="btn btn-small" type="button" data-cash="20000">200</button>
+          <button class="btn btn-small" type="button" data-cash="50000">500</button>
+          <button class="btn btn-small" type="button" data-cash="100000">1000</button>
+        </div>
+        <div class="change-hero" id="changeBox"><span class="lbl"><span class="ar">الباقي</span><span class="en" dir="ltr">Change</span></span><span class="change-value" id="changeValue"></span></div>
+        <div class="pay-methods">
+          <button class="btn btn-primary btn-lg" type="submit"><span class="lbl"><span class="ar">تأكيد البيعة</span><span class="en" dir="ltr">Complete the sale</span></span></button>
+          <button class="btn btn-lg" data-back type="button"><span class="lbl"><span class="ar">رجوع</span><span class="en" dir="ltr">Back</span></span></button>
+        </div>
+      </form>
+      <form id="payCardPanel" hidden>
+        <p><span class="lbl"><span class="ar">اسحب البطاقة على الماكينة الأول، وبعدها أكد هنا.</span><span class="en" dir="ltr">Take the card payment on the terminal first, then confirm here.</span></span></p>
+        <div class="field">
+          <label for="terminalInput"><span class="lbl"><span class="ar">رقم العملية من الماكينة</span><span class="en" dir="ltr">Reference from the terminal</span></span></label>
+          <input id="terminalInput" type="text" dir="ltr" maxlength="64" autocomplete="off">
+        </div>
+        <div class="pay-methods">
+          <button class="btn btn-primary btn-lg" type="submit"><span class="lbl"><span class="ar">تأكيد البيعة</span><span class="en" dir="ltr">Complete the sale</span></span></button>
+          <button class="btn btn-lg" data-back type="button"><span class="lbl"><span class="ar">رجوع</span><span class="en" dir="ltr">Back</span></span></button>
+        </div>
+      </form>
+      <div id="payBusy" role="status" hidden>
+        <p><span class="lbl"><span class="ar">جاري حفظ البيعة</span><span class="en" dir="ltr">Saving the sale</span></span></p>
+        <div class="skeleton-lines"><span class="skeleton tall"></span></div>
+      </div>
+    </aside>
+  </div>
+
+  <section class="panel narrow" id="unconfirmedPanel" hidden>
+    <h1><span class="lbl"><span class="ar">البيعة مش مؤكدة</span><span class="en" dir="ltr">The sale is unconfirmed</span></span></h1>
+    <p id="unconfirmedDetail"></p>
+    <div class="failure" id="unconfirmedError" role="alert" hidden></div>
+    <p class="footnote"><span class="lbl"><span class="ar">السلة محفوظة. المحاولة التانية مش هتسجل البيعة مرتين.</span><span class="en" dir="ltr">The cart is kept. Sending it again will not save the sale twice.</span></span></p>
+    <div class="actions">
+      <button class="btn btn-primary btn-lg" id="retrySale" type="button"><span class="lbl"><span class="ar">ابعت تاني</span><span class="en" dir="ltr">Send it again</span></span></button>
+      <button class="btn btn-lg" id="checkSale" type="button"><span class="lbl"><span class="ar">شوف اتسجلت ولا لأ</span><span class="en" dir="ltr">Check if it was saved</span></span></button>
+    </div>
+  </section>
+
+  <section class="panel narrow done" id="donePanel" hidden>
+    <h1><span class="lbl"><span class="ar">تمت البيعة</span><span class="en" dir="ltr">Sale completed</span></span></h1>
+    <p class="reference" id="doneReference"></p>
+    <p class="done-total" id="doneTotal"></p>
+    <p class="footnote" id="donePaid"></p>
+    <div class="change-hero" id="doneChange"></div>
+    <dl class="total-secondary" id="doneTax"></dl>
+    <div class="failure" id="doneError" role="alert" hidden></div>
+    <div class="actions">
+      <button class="btn btn-primary btn-lg" id="newSale" type="button"><span class="lbl"><span class="ar">بيعة جديدة</span><span class="en" dir="ltr">New sale</span></span></button>
+      <button class="btn btn-lg" id="printReceipt" type="button"><span class="lbl"><span class="ar">طباعة الإيصال</span><span class="en" dir="ltr">Print receipt</span></span></button>
+    </div>
+  </section>
+
+  <section class="panel" id="salesPanel" hidden>
+    <div class="panel-head">
+      <h1><span class="lbl"><span class="ar">مبيعات الوردية</span><span class="en" dir="ltr">Sales of this shift</span></span></h1>
+      <button class="btn" id="salesBack" type="button"><span class="lbl"><span class="ar">رجوع للبيع</span><span class="en" dir="ltr">Back to selling</span></span></button>
+    </div>
+    <form class="filters" id="salesSearch">
+      <div class="field">
+        <label for="salesReference"><span class="lbl"><span class="ar">رقم فاتورة من أي وردية</span><span class="en" dir="ltr">Sale number from any shift</span></span></label>
+        <input id="salesReference" type="text" dir="ltr" maxlength="64" placeholder="B1-000001" autocomplete="off">
+      </div>
+      <button class="btn" type="submit"><span class="lbl"><span class="ar">بحث</span><span class="en" dir="ltr">Search</span></span></button>
+    </form>
+    <div class="failure" id="salesError" role="alert" hidden></div>
+    <div class="table-wrap">
+      <table class="table"><thead><tr>
+            <th><span class="lbl"><span class="ar">الفاتورة</span><span class="en" dir="ltr">Sale</span></span></th><th><span class="lbl"><span class="ar">الوقت</span><span class="en" dir="ltr">Time</span></span></th><th><span class="lbl"><span class="ar">الكاشير</span><span class="en" dir="ltr">Cashier</span></span></th>
+            <th><span class="lbl"><span class="ar">الدفع</span><span class="en" dir="ltr">Paid by</span></span></th><th class="num"><span class="lbl"><span class="ar">الإجمالي</span><span class="en" dir="ltr">Total</span></span></th>
+          </tr></thead>
+        <tbody id="salesBody"></tbody>
+      </table>
+    </div>
+    <button class="btn more" id="salesMore" type="button" hidden><span class="lbl"><span class="ar">أقدم</span><span class="en" dir="ltr">Older</span></span></button>
+  </section>
+
+  <section class="panel narrow" id="closePanel" hidden>
+    <h1><span class="lbl"><span class="ar">إغلاق الوردية</span><span class="en" dir="ltr">Close the shift</span></span></h1>
+    <p class="footnote" id="closePanelShift"></p>
+    <form id="closeForm">
+      <p><span class="lbl"><span class="ar">عدّ الكاش في الدرج واكتبه. المتوقع والفرق هيظهروا بعد الإغلاق.</span><span class="en" dir="ltr">Count the drawer and enter it. The expected cash and the variance show after closing.</span></span></p>
+      <div class="field">
+        <label for="countedInput"><span class="lbl"><span class="ar">المعدود في الدرج</span><span class="en" dir="ltr">Counted cash</span></span></label>
+        <input id="countedInput" class="num" type="text" inputmode="decimal" autocomplete="off">
+      </div>
+      <div class="failure" id="closeError" role="alert" hidden></div>
+      <div class="actions">
+        <button class="btn btn-primary btn-lg" type="submit" id="closeSubmit"><span class="lbl"><span class="ar">إغلاق الوردية</span><span class="en" dir="ltr">Close the shift</span></span></button>
+        <button class="btn btn-lg" id="closeCancel" type="button"><span class="lbl"><span class="ar">رجوع للبيع</span><span class="en" dir="ltr">Back to selling</span></span></button>
+      </div>
+    </form>
+    <div id="closeResult" hidden>
+      <div id="closeSummary"></div>
+      <div class="actions">
+        <button class="btn btn-primary btn-lg" id="nextShift" type="button"><span class="lbl"><span class="ar">فتح وردية جديدة</span><span class="en" dir="ltr">Open a new shift</span></span></button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<dialog class="sale-dialog" id="saleDialog" aria-labelledby="saleTitle">
+  <div class="panel-head">
+    <h2 class="mono" id="saleTitle"></h2>
+    <button class="btn btn-small" id="saleClose" type="button"><span class="lbl"><span class="ar">إغلاق</span><span class="en" dir="ltr">Close</span></span></button>
+  </div>
+  <div id="saleBody"></div>
+  <form id="refundForm" hidden>
+    <div class="total-row"><span class="lbl"><span class="ar">المبلغ اللي هيرجع</span><span class="en" dir="ltr">Amount to refund</span></span><span id="refundTotal"></span></div>
+    <div class="field" id="refundShiftField">
+      <label for="refundShift"><span class="lbl"><span class="ar">الكاش يطلع من وردية</span><span class="en" dir="ltr">Cash comes out of shift</span></span></label>
+      <select id="refundShift"></select>
+    </div>
+    <div class="field" id="refundCardField">
+      <label for="refundCard"><span class="lbl"><span class="ar">يرجع على البطاقة</span><span class="en" dir="ltr">Back to the card</span></span></label>
+      <input id="refundCard" class="num" type="text" inputmode="decimal" autocomplete="off" aria-describedby="refundCardHint">
+      <p class="footnote" id="refundCardHint"><span class="lbl"><span class="ar">سيبه فاضي عشان الفلوس ترجع بنفس طريقة الدفع</span><span class="en" dir="ltr">Leave it empty to refund the way it was paid</span></span></p>
+    </div>
+    <div class="field">
+      <label for="refundReason"><span class="lbl"><span class="ar">السبب</span><span class="en" dir="ltr">Reason</span></span></label>
+      <input id="refundReason" type="text" maxlength="255" autocomplete="off">
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="refundSubmit" type="submit"></button>
+      <button class="btn" id="refundCancel" type="button"><span class="lbl"><span class="ar">رجوع</span><span class="en" dir="ltr">Back</span></span></button>
+    </div>
+  </form>
+  <div class="failure" id="saleDialogError" role="alert" hidden></div>
+  <div class="actions" id="saleActions" hidden>
+    <button class="btn" id="reprintSale" type="button"><span class="lbl"><span class="ar">طباعة نسخة</span><span class="en" dir="ltr">Print a copy</span></span></button>
+    <button class="btn" id="startReturn" type="button"><span class="lbl"><span class="ar">مرتجع</span><span class="en" dir="ltr">Return</span></span></button>
+    <button class="btn btn-danger" id="startVoid" type="button"><span class="lbl"><span class="ar">إلغاء البيعة</span><span class="en" dir="ltr">Void the sale</span></span></button>
+  </div>
+</dialog>
+
+<dialog id="confirmDialog" aria-labelledby="confirmTitle">
+  <h2 id="confirmTitle"></h2>
+  <p id="confirmBody"></p>
+  <form class="actions" method="dialog">
+    <button class="btn btn-primary" value="yes"><span class="lbl"><span class="ar">تأكيد</span><span class="en" dir="ltr">Confirm</span></span></button>
+    <button class="btn" value="no"><span class="lbl"><span class="ar">رجوع</span><span class="en" dir="ltr">Back</span></span></button>
+  </form>
+</dialog>
+
+<dialog id="cashDialog" aria-labelledby="cashTitle">
+  <h2 id="cashTitle"><span class="lbl"><span class="ar">حركة كاش في الدرج</span><span class="en" dir="ltr">Drawer cash in or out</span></span></h2>
+  <form id="cashForm">
+    <fieldset class="choice">
+      <legend class="sr-only">نوع الحركة</legend>
+      <label><input type="radio" name="direction" value="out" checked><span class="lbl"><span class="ar">خارج من الدرج</span><span class="en" dir="ltr">Taken out</span></span></label>
+      <label><input type="radio" name="direction" value="in"><span class="lbl"><span class="ar">داخل للدرج</span><span class="en" dir="ltr">Put in</span></span></label>
+    </fieldset>
+    <div class="field">
+      <label for="cashAmount"><span class="lbl"><span class="ar">المبلغ</span><span class="en" dir="ltr">Amount</span></span></label>
+      <input id="cashAmount" class="num" type="text" inputmode="decimal" autocomplete="off" required>
+    </div>
+    <div class="field">
+      <label for="cashReason"><span class="lbl"><span class="ar">السبب</span><span class="en" dir="ltr">Reason</span></span></label>
+      <input id="cashReason" type="text" minlength="3" maxlength="255" autocomplete="off" required>
+    </div>
+    <div class="failure" id="cashError" role="alert" hidden></div>
+    <div class="actions">
+      <button class="btn btn-primary" id="cashSubmit" type="submit"><span class="lbl"><span class="ar">حفظ</span><span class="en" dir="ltr">Save</span></span></button>
+      <button class="btn" id="cashCancel" type="button"><span class="lbl"><span class="ar">رجوع</span><span class="en" dir="ltr">Back</span></span></button>
+    </div>
+  </form>
+</dialog>
+
+<pre class="receipt" id="receipt"></pre>
+<script type="module" src="js/till.js"></script>
+</body>
+</html>

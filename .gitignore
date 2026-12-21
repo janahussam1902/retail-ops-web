@@ -1,0 +1,19 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+*.sqlite3
+.pytest_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+
+
+.desloppify/
+scorecard.png
+eta.json
+
+# built from web/ by npm run build or the Dockerfile
+src/retail_ops/static/app/
+web/node_modules/

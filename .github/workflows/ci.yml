@@ -1,0 +1,49 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: retail_ops
+          POSTGRES_PASSWORD: retail_ops
+          POSTGRES_DB: retail_ops
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U retail_ops"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      RETAIL_OPS_DATABASE_URL: postgresql+psycopg://retail_ops:retail_ops@localhost:5432/retail_ops
+      RETAIL_OPS_TEST_DATABASE_URL: postgresql+psycopg://retail_ops:retail_ops@localhost:5432/retail_ops
+      RETAIL_OPS_JWT_SECRET: ci-secret-value-not-used-outside-ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: constraints.txt
+      - run: pip install -c constraints.txt -e ".[dev]"
+      - run: alembic upgrade head
+      - run: alembic check
+      - run: pytest
+      - run: ruff check src migrations
+      - run: node --test js-tests/*.mjs
+      - run: npm ci --no-audit --no-fund
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - run: npm test
+        working-directory: web

@@ -1,0 +1,65 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_PASSWORD: ${RETAIL_OPS_DB_PASSWORD:?set RETAIL_OPS_DB_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/create-role.sh:/docker-entrypoint-initdb.d/create-role.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U retail_ops -d retail_ops"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    environment:
+      RETAIL_OPS_DATABASE_URL: postgresql+psycopg://retail_ops:${RETAIL_OPS_DB_PASSWORD}@db:5432/retail_ops
+      RETAIL_OPS_JWT_SECRET: ${RETAIL_OPS_JWT_SECRET:?set RETAIL_OPS_JWT_SECRET in .env}
+      RETAIL_OPS_ENVIRONMENT: production
+      RETAIL_OPS_LOG_LEVEL: ${RETAIL_OPS_LOG_LEVEL:-INFO}
+      RETAIL_OPS_BUSINESS_TIMEZONE: ${RETAIL_OPS_BUSINESS_TIMEZONE:-Africa/Cairo}
+      RETAIL_OPS_FISCAL_MODE: ${RETAIL_OPS_FISCAL_MODE:-shadow}
+      RETAIL_OPS_SELLER_RIN: ${RETAIL_OPS_SELLER_RIN:-}
+      RETAIL_OPS_SELLER_NAME: ${RETAIL_OPS_SELLER_NAME:-}
+      RETAIL_OPS_SELLER_ACTIVITY_CODE: ${RETAIL_OPS_SELLER_ACTIVITY_CODE:-}
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}
+      RETAIL_OPS_GEMINI_API_KEY: ${RETAIL_OPS_GEMINI_API_KEY:-}
+      RETAIL_OPS_GEMINI_MODEL: ${RETAIL_OPS_GEMINI_MODEL:-gemini-3.8-flash}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${RETAIL_OPS_API_ADDRESS:-127.0.0.1}:8000:8000"
+    command: >
+      sh -c "alembic upgrade head && uvicorn retail_ops.app:app --host 0.0.0.0 --port 8000"
+
+  # docker compose --profile eta up
+  sender:
+    build: .
+    profiles: ["eta"]
+    environment:
+      RETAIL_OPS_DATABASE_URL: postgresql+psycopg://retail_ops:${RETAIL_OPS_DB_PASSWORD}@db:5432/retail_ops
+      RETAIL_OPS_JWT_SECRET: ${RETAIL_OPS_JWT_SECRET}
+      RETAIL_OPS_SELLER_RIN: ${RETAIL_OPS_SELLER_RIN:-}
+      RETAIL_OPS_SELLER_NAME: ${RETAIL_OPS_SELLER_NAME:-}
+      RETAIL_OPS_SELLER_ACTIVITY_CODE: ${RETAIL_OPS_SELLER_ACTIVITY_CODE:-}
+      RETAIL_OPS_ETA_ENVIRONMENT: ${RETAIL_OPS_ETA_ENVIRONMENT:-off}
+      RETAIL_OPS_ETA_CREDENTIALS_FILE: /run/eta.json
+    volumes:
+      - ./eta.json:/run/eta.json:ro
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+    command: >
+      sh -c "while true; do python -m retail_ops.cli.send_receipts; sleep 300; done"
+
+volumes:
+  pgdata:
+

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة الفرع</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/manager.css">
+</head>
+<body>
+<header class="app-header">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 -1769 3520 2048" aria-hidden="true" focusable="false"><defs><linearGradient id="mk-gradient" gradientUnits="userSpaceOnUse" x1="1838" y1="-1490" x2="3470" y2="0"><stop offset="0" stop-color="#33BDF2"/><stop offset="1" stop-color="#3AD6B5"/></linearGradient></defs><path class="m" d="M3 0 250 -1490H888L945 -1024Q952 -964 957 -865Q962 -766 966 -652Q969 -539 970 -434Q970 -330 968 -258H893Q914 -330 950 -434Q985 -539 1025 -652Q1065 -766 1103 -865Q1141 -964 1168 -1024L1377 -1490H2016L1769 0H1361L1456 -576Q1465 -627 1482 -712Q1498 -796 1518 -897Q1537 -998 1556 -1100Q1576 -1202 1590 -1288H1613Q1579 -1193 1539 -1090Q1499 -988 1459 -890Q1419 -793 1384 -712Q1348 -630 1323 -576L1055 0H719L638 -576Q628 -648 616 -767Q604 -886 594 -1024Q584 -1162 579 -1288H608Q594 -1202 580 -1100Q565 -998 552 -897Q538 -796 526 -712Q515 -627 506 -576L411 0Z"/><path class="k" d="M2188 -261 2221 -603Q2278 -697 2330 -772Q2381 -848 2446 -926Q2511 -1004 2607 -1107L2967 -1490H3470L2720 -723L2684 -739ZM1838 0 2085 -1490H2501L2448 -1170L2369 -741L2344 -544L2254 0ZM2799 0 2539 -599 2820 -895 3251 0Z"/></svg>
+    <span class="brand-word">Automation</span>
+    <span class="brand-screen"><span class="ar">لوحة الفرع</span><span class="en" dir="ltr">Branch board</span></span>
+  </div>
+  <div class="header-meta" id="headerMeta"></div>
+  <nav class="header-actions" aria-label="أوامر الشاشة">
+    <a class="btn" href="till.html" target="_blank" rel="noopener"><span class="lbl"><span class="ar">الكاشير</span><span class="en" dir="ltr">Till</span></span></a>
+    <button class="btn" id="signOut" type="button" hidden><span class="lbl"><span class="ar">خروج</span><span class="en" dir="ltr">Sign out</span></span></button>
+  </nav>
+</header>
+
+<div class="banner warn" id="notice" role="status" hidden>
+  <span id="noticeText"></span>
+  <button class="btn btn-small" id="noticeRetry" type="button"><span class="lbl"><span class="ar">جرّب تاني</span><span class="en" dir="ltr">Try again</span></span></button>
+</div>
+
+<main>
+  <section class="panel narrow" id="signInPanel" hidden>
+    <h1><span class="lbl"><span class="ar">تسجيل الدخول</span><span class="en" dir="ltr">Sign in</span></span></h1>
+    <p class="footnote"><span class="lbl"><span class="ar">الورديات والمرتجعات بتظهر لحساب المدير.</span><span class="en" dir="ltr">Shifts and returns show for an admin account.</span></span></p>
+    <form id="signInForm">
+      <div class="field">
+        <label for="email"><span class="lbl"><span class="ar">البريد الإلكتروني</span><span class="en" dir="ltr">Email</span></span></label>
+        <input id="email" name="email" type="email" dir="ltr" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label for="password"><span class="lbl"><span class="ar">كلمة المرور</span><span class="en" dir="ltr">Password</span></span></label>
+        <input id="password" name="password" type="password" dir="ltr" autocomplete="current-password" required>
+      </div>
+      <div class="failure" id="signInError" role="alert" hidden></div>
+      <button class="btn btn-primary btn-block btn-lg" type="submit" id="signInSubmit"><span class="lbl"><span class="ar">دخول</span><span class="en" dir="ltr">Sign in</span></span></button>
+    </form>
+  </section>
+
+  <div class="board" id="board" hidden>
+    <section class="panel">
+      <div class="panel-head">
+        <h1><span class="lbl"><span class="ar">النهارده</span><span class="en" dir="ltr">Today</span></span></h1>
+        <span class="hint mono" id="todayDate"></span>
+        <span class="hint end" id="updatedAt"></span>
+      </div>
+      <div class="filters">
+        <div class="field">
+          <label for="branchFilter"><span class="lbl"><span class="ar">الفرع</span><span class="en" dir="ltr">Branch</span></span></label>
+          <select id="branchFilter"><option value="">كل الفروع</option></select>
+        </div>
+        <div class="field">
+          <label for="thresholdInput"><span class="lbl"><span class="ar">نبهني لما المخزون يوصل</span><span class="en" dir="ltr">Warn when stock reaches</span></span></label>
+          <input id="thresholdInput" type="text" class="num" inputmode="numeric">
+        </div>
+        <button class="btn" id="refreshBtn" type="button"><span class="lbl"><span class="ar">تحديث</span><span class="en" dir="ltr">Refresh</span></span></button>
+      </div>
+      <div class="kpis" id="kpis"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2><span class="lbl"><span class="ar">محتاج متابعة</span><span class="en" dir="ltr">Needs attention</span></span></h2>
+        <span class="hint" id="attentionCount"></span>
+      </div>
+      <ul class="attention-list" id="attentionList"></ul>
+    </section>
+
+    <div class="grid-two">
+      <section class="panel">
+        <div class="panel-head"><h2><span class="lbl"><span class="ar">مبيعات النهارده</span><span class="en" dir="ltr">Today's sales</span></span></h2></div>
+        <div class="table-wrap tall">
+          <table class="table"><thead><tr>
+            <th><span class="lbl"><span class="ar">الفاتورة</span><span class="en" dir="ltr">Sale</span></span></th><th><span class="lbl"><span class="ar">الوقت</span><span class="en" dir="ltr">Time</span></span></th><th><span class="lbl"><span class="ar">الكاشير</span><span class="en" dir="ltr">Cashier</span></span></th>
+            <th><span class="lbl"><span class="ar">الدفع</span><span class="en" dir="ltr">Paid by</span></span></th><th class="num"><span class="lbl"><span class="ar">الإجمالي</span><span class="en" dir="ltr">Total</span></span></th>
+          </tr></thead>
+            <tbody id="salesBody"></tbody>
+          </table>
+        </div>
+        <button class="btn more" id="salesMore" type="button" hidden><span class="lbl"><span class="ar">أقدم</span><span class="en" dir="ltr">Older</span></span></button>
+      </section>
+      <section class="panel" id="shiftsPanel" hidden>
+        <div class="panel-head"><h2><span class="lbl"><span class="ar">الورديات</span><span class="en" dir="ltr">Shifts</span></span></h2><span class="hint" id="shiftsCount"></span></div>
+        <div class="table-wrap tall">
+          <table class="table">
+            <thead><tr><th><span class="lbl"><span class="ar">الوردية</span><span class="en" dir="ltr">Shift</span></span></th><th><span class="lbl"><span class="ar">الكاشير</span><span class="en" dir="ltr">Cashier</span></span></th><th class="num"><span class="lbl"><span class="ar">المتوقع</span><span class="en" dir="ltr">Expected</span></span></th><th class="num"><span class="lbl"><span class="ar">المعدود</span><span class="en" dir="ltr">Counted</span></span></th><th><span class="lbl"><span class="ar">الفرق</span><span class="en" dir="ltr">Variance</span></span></th></tr></thead>
+            <tbody id="shiftsBody"></tbody>
+          </table>
+        </div>
+        <button class="btn more" id="shiftsMore" type="button" hidden><span class="lbl"><span class="ar">المزيد</span><span class="en" dir="ltr">More</span></span></button>
+      </section>
+      <section class="panel" id="transfersPanel">
+        <div class="panel-head"><h2><span class="lbl"><span class="ar">التحويلات</span><span class="en" dir="ltr">Transfers</span></span></h2><span class="hint" id="transfersCount"></span></div>
+        <div class="table-wrap tall">
+          <table class="table">
+            <thead><tr><th><span class="lbl"><span class="ar">التحويل</span><span class="en" dir="ltr">Transfer</span></span></th><th><span class="lbl"><span class="ar">من ← إلى</span><span class="en" dir="ltr">From, to</span></span></th><th><span class="lbl"><span class="ar">الحالة</span><span class="en" dir="ltr">Status</span></span></th><th><span class="sr-only">إجراء</span></th></tr></thead>
+            <tbody id="transfersBody"></tbody>
+          </table>
+        </div>
+        <button class="btn more" id="transfersMore" type="button" hidden><span class="lbl"><span class="ar">المزيد</span><span class="en" dir="ltr">More</span></span></button>
+      </section>
+      <section class="panel" id="stockPanel">
+        <div class="panel-head"><h2><span class="lbl"><span class="ar">المخزون</span><span class="en" dir="ltr">Stock</span></span></h2><span class="hint" id="stockCount"></span></div>
+        <div class="table-wrap tall">
+          <table class="table">
+            <thead><tr><th><span class="lbl"><span class="ar">الصنف</span><span class="en" dir="ltr">Item</span></span></th><th><span class="lbl"><span class="ar">الفرع</span><span class="en" dir="ltr">Location</span></span></th><th class="num"><span class="lbl"><span class="ar">الكمية</span><span class="en" dir="ltr">Qty</span></span></th><th><span class="lbl"><span class="ar">الحالة</span><span class="en" dir="ltr">State</span></span></th></tr></thead>
+            <tbody id="stockBody"></tbody>
+          </table>
+        </div>
+        <button class="btn more" id="stockMore" type="button" hidden><span class="lbl"><span class="ar">المزيد</span><span class="en" dir="ltr">More</span></span></button>
+      </section>
+    </div>
+  </div>
+</main>
+
+<dialog class="sale-dialog" id="saleDialog" aria-labelledby="saleTitle">
+  <div class="panel-head">
+    <h2 class="mono" id="saleTitle"></h2>
+    <button class="btn btn-small" id="saleClose" type="button"><span class="lbl"><span class="ar">إغلاق</span><span class="en" dir="ltr">Close</span></span></button>
+  </div>
+  <div id="saleBody"></div>
+  <form id="refundForm" hidden>
+    <div class="total-row"><span class="lbl"><span class="ar">المبلغ اللي هيرجع</span><span class="en" dir="ltr">Amount to refund</span></span><span id="refundTotal"></span></div>
+    <div class="field" id="refundShiftField">
+      <label for="refundShift"><span class="lbl"><span class="ar">الكاش يطلع من وردية</span><span class="en" dir="ltr">Cash comes out of shift</span></span></label>
+      <select id="refundShift"></select>
+    </div>
+    <div class="field" id="refundCardField">
+      <label for="refundCard"><span class="lbl"><span class="ar">يرجع على البطاقة</span><span class="en" dir="ltr">Back to the card</span></span></label>
+      <input id="refundCard" class="num" type="text" inputmode="decimal" autocomplete="off" aria-describedby="refundCardHint">
+      <p class="footnote" id="refundCardHint"><span class="lbl"><span class="ar">سيبه فاضي عشان الفلوس ترجع بنفس طريقة الدفع</span><span class="en" dir="ltr">Leave it empty to refund the way it was paid</span></span></p>
+    </div>
+    <div class="field">
+      <label for="refundReason"><span class="lbl"><span class="ar">السبب</span><span class="en" dir="ltr">Reason</span></span></label>
+      <input id="refundReason" type="text" maxlength="255" autocomplete="off">
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" id="refundSubmit" type="submit"></button>
+      <button class="btn" id="refundCancel" type="button"><span class="lbl"><span class="ar">رجوع</span><span class="en" dir="ltr">Back</span></span></button>
+    </div>
+  </form>
+  <div class="failure" id="saleDialogError" role="alert" hidden></div>
+  <div class="actions" id="saleActions" hidden>
+    <button class="btn" id="reprintSale" type="button"><span class="lbl"><span class="ar">طباعة نسخة</span><span class="en" dir="ltr">Print a copy</span></span></button>
+    <button class="btn" id="startReturn" type="button"><span class="lbl"><span class="ar">مرتجع</span><span class="en" dir="ltr">Return</span></span></button>
+    <button class="btn btn-danger" id="startVoid" type="button"><span class="lbl"><span class="ar">إلغاء البيعة</span><span class="en" dir="ltr">Void the sale</span></span></button>
+  </div>
+</dialog>
+
+<dialog id="confirmDialog" aria-labelledby="confirmTitle">
+  <h2 id="confirmTitle"></h2>
+  <p id="confirmBody"></p>
+  <form class="actions" method="dialog">
+    <button class="btn btn-primary" value="yes"><span class="lbl"><span class="ar">تأكيد</span><span class="en" dir="ltr">Confirm</span></span></button>
+    <button class="btn" value="no"><span class="lbl"><span class="ar">رجوع</span><span class="en" dir="ltr">Back</span></span></button>
+  </form>
+</dialog>
+
+<pre class="receipt" id="receipt"></pre>
+<script type="module" src="js/manager.js"></script>
+</body>
+</html>

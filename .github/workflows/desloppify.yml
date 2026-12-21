@@ -1,0 +1,38 @@
+name: desloppify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desloppify-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desloppify:
+    name: desloppify
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-24.04"') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install desloppify
+        run: |
+          python -m venv "$RUNNER_TEMP/desloppify"
+          "$RUNNER_TEMP/desloppify/bin/pip" install "desloppify[full]==1.0"
+          echo "$RUNNER_TEMP/desloppify/bin" >> "$GITHUB_PATH"
+      - name: The gate itself
+        run: python tools/test_desloppify_gate.py
+      # fixed hash seed so results match the baseline
+      - name: Scan
+        env:
+          PYTHONHASHSEED: "0"
+        run: rm -rf .desloppify && desloppify scan --path . --profile ci --no-badge
+      - name: No new findings
+        run: python tools/desloppify_gate.py
